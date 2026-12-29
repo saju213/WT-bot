@@ -1,5 +1,6 @@
 // AUTHOR: Saju Islam
 
+import { horrorCanvas } from "../../core/horrorCanvas.js";
 import { AUTHOR } from "../../config.js";
 import os from "node:os";
 import path from "node:path";
@@ -393,7 +394,7 @@ export default {
         const ctx = canvas.getContext("2d");
         for (let i = 0; i < FRAMES; i++) {
           draw(ctx, img, i, start, commands);
-          await fs.writeFile(path.join(dir, `f${String(i).padStart(3, "0")}.png`), await canvas.encode("png"));
+          await fs.writeFile(path.join(dir, `f${String(i).padStart(3, "0")}.png`), await horrorCanvas(canvas).encode("png"));
         }
         const output = path.join(dir, "up4.mp4");
         await ffmpeg(["-framerate", String(1000 / DELAY), "-i", path.join(dir, "f%03d.png"),

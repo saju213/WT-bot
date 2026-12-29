@@ -47,32 +47,22 @@ function buildPage(commands, page, total, prefix, category = "") {
   const selected = commands.slice(start, start + PAGE_SIZE);
   const totalPages = Math.max(1, Math.ceil(commands.length / PAGE_SIZE));
   let text =
-`🦇 ⸸ 𝕮𝖔𝖒𝖒𝖆𝖓𝖉 𝕲𝖗𝖆𝖛𝖊𝖞𝖆𝖗𝖉 ⸸ 🦇
-⚰️━━━━━━━━━━━━━━⚰️
-
-🔧 Prefix : ${prefix}
-📊 Total Commands : ${total}
-📃 This List : ${commands.length}
-📑 Page : ${page + 1}/${totalPages}
-${category ? "📂 Category : " + category.toUpperCase() + "\n" : ""}━━━━━━━━━━━━━━━━━━
-
+`⚰️ 𝕮𝕺𝕸𝕸𝕬𝕹𝕯 𝕲𝕽𝕬𝖁𝕰𝖄𝕬𝕽𝕯 ⚰️
+━━━━━━━━━━━━━━
+🗝️ Prefix ➺ ${prefix}
+💀 Total ➺ ${total}
+📜 Page ➺ ${page + 1}/${totalPages}
+${category ? "🕸️ Category ➺ " + category.toUpperCase() + "\n" : ""}━━━━━━━━━━━━━━
 `;
   selected.forEach((cmd, index) => {
-    text += `${String(start + index + 1).padStart(3, "0")}. 🩸 ${fancyFont(cmd.config.name)}\n`;
+    text += `⸸ ${String(start + index + 1).padStart(3, "0")} ➺ ${fancyFont(cmd.config.name)}\n`;
   });
   text +=
-` 
-━━━━━━━━━━━━━━━━━━
-✨ Details: ${prefix}help <command>
-📂 Categories: ${prefix}help categories
-${page + 1 < totalPages ? "➡️ পরের ৯০টি কমান্ডের জন্য এই মেসেজে Reply করে next লিখো।" : "✅ সব কমান্ডের তালিকা শেষ।"}
-✍️ Author : 𝐒𝐀𝐉𝐔 𝐈𝐒𝐋𝐀𝐌
-
-👑 OWNER INBOX:
-YOUR_WHATSAPP_LINK
-
-➕ ADD BOT:
-গ্রুপে বট যুক্ত করতে গ্রুপের অ্যাডমিনকে বটের নম্বর দিয়ে Add করতে হবে।
+`━━━━━━━━━━━━━━
+🔮 Details ➺ ${prefix}help <command>
+🕯️ Category ➺ ${prefix}help categories
+${page + 1 < totalPages ? "👣 পরের পাতা: এই মেসেজে Reply করে next লিখো" : "⚰️ কবরস্থানের শেষ মাথা..."}
+🦇 Owner ➺ 𝐒𝐀𝐉𝐔 𝐈𝐒𝐋𝐀𝐌
 `;
   return text;
 }
