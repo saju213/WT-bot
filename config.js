@@ -14,7 +14,7 @@ export const MAIN_SETTINGS = Object.freeze({
 bot_name: "SAJU-HRRR-BOT",
 
 "⚝─⭒ 𝚋𝚘𝚝 𝚗𝚞𝚖𝚋𝚎𝚛 ⭒─⚝": "",
-bot_number: process.env.BOT_PHONE_NUMBER || "8801857148644",
+bot_number: process.env.BOT_PHONE_NUMBER || "+261347445083",
 
 "⚝─⭒ 𝚙𝚛𝚎𝚏𝚒𝚡 ⭒─⚝": "",
 prefix: ".",
