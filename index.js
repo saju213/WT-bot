@@ -1,5 +1,6 @@
 // AUTHOR: 𝐑𝐉 𝐬𝐢𝐲𝐚𝐦
 
+import http from "http";
 import fs from "fs-extra";
 
 import { CONFIG } from "./config.js";
@@ -107,6 +108,10 @@ async function startBot() {
 
               for (const entry of entries) {
                 if (entry.startsWith(".rejected-")) continue;
+                if (entry === "pairing-guard.json") continue;
+
+                // Folders (bot-data, live-commands) are not login files.
+                if ((await fs.stat(`${CONFIG.SESSION_DIR}/${entry}`)).isDirectory()) continue;
 
                 const source = `${CONFIG.SESSION_DIR}/${entry}`;
                 const destination = `${backupDir}/${entry}`;
@@ -195,6 +200,13 @@ async function shutdown() {
 
   logger.success("Bot stopped");
   process.exit(0);
+}
+
+// Render Web Service needs an open port, otherwise the deploy fails.
+if (process.env.PORT) {
+  http
+    .createServer((req, res) => res.end("Bot is running"))
+    .listen(process.env.PORT, "0.0.0.0");
 }
 
 startBot();
