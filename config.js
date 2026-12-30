@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -261,7 +260,7 @@ return value.split(":")[0];
 const digits = value.replace(/\D/g, "");
 if (!digits) return "";
 
-if (digits.startsWith("0") || digits.startsWith("88")) {
+if (value.startsWith("+") || digits.startsWith("0") || digits.startsWith("88")) {
 return normalizeNumber(digits) + "@s.whatsapp.net";
 }
 
@@ -309,9 +308,9 @@ throw new Error(
 
 const BOT_NUMBER = normalizeNumber(BOT_SETTINGS.PHONE_NUMBER);
 
-if (!/^8801[3-9]\d{8}$/.test(BOT_NUMBER)) {
+if (!/^[1-9]\d{7,14}$/.test(BOT_NUMBER)) {
 throw new Error(
-"BOT_SETTINGS.PHONE_NUMBER is invalid. Use a Bangladesh number such as 8801XXXXXXXXX."
+"BOT_SETTINGS.PHONE_NUMBER is invalid. Use the full number with country code, e.g. 8801XXXXXXXXX or 261XXXXXXXXX."
 );
 }
 
