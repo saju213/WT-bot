@@ -232,8 +232,15 @@ let number = String(value ?? "")
 .split(":")[0]
 .replace(/\D/g, "");
 
-if (number.startsWith("0")) {
-number = "88" + number;
+// International access prefix (00) is equivalent to the leading "+".
+if (number.startsWith("00")) {
+number = number.slice(2);
+}
+
+// Keep Bangladesh's local mobile format working without applying
+// Bangladesh's country code to local numbers from other countries.
+if (/^01[3-9]\d{8}$/.test(number)) {
+number = "880" + number.slice(1);
 }
 
 return number;
@@ -310,7 +317,7 @@ const BOT_NUMBER = normalizeNumber(BOT_SETTINGS.PHONE_NUMBER);
 
 if (!/^[1-9]\d{7,14}$/.test(BOT_NUMBER)) {
 throw new Error(
-"BOT_SETTINGS.PHONE_NUMBER is invalid. Use the full number with country code, e.g. 8801XXXXXXXXX or 261XXXXXXXXX."
+"BOT_SETTINGS.PHONE_NUMBER is invalid. Use an international number with country code, e.g. 15551234567, 447911123456, 8801XXXXXXXXX, or 261XXXXXXXXX."
 );
 }
 
