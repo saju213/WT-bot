@@ -14,7 +14,7 @@ export const MAIN_SETTINGS = Object.freeze({
 bot_name: "SIZUMI_HIYA",
 
 "⚝─⭒ 𝚋𝚘𝚝 𝚗𝚞𝚖𝚋𝚎𝚛 ⭒─⚝": "",
-bot_number: process.env.BOT_PHONE_NUMBER || "8801857148644",
+bot_number: process.env.BOT_PHONE_NUMBER || "8801863098227",
 
 "⚝─⭒ 𝚙𝚛𝚎𝚏𝚒𝚡 ⭒─⚝": "",
 prefix: ".",
@@ -26,43 +26,43 @@ owner_name: "SAJU_ISLAM",
 owner_uids: ["2646546435"],
 
 "⚝─⭒ 𝚘𝚠𝚗𝚎𝚛 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-owner_numbers: ["8801863098227"],
+owner_numbers: ["+261347445083"],
 
 "⚝─⭒ 𝚋𝚘𝚜𝚜 𝚞𝚒𝚍 ⭒─⚝": "",
 boss_uids: ["demo-uid"],
 
 "⚝─⭒ 𝚋𝚘𝚜𝚜 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-boss_numbers: ["8801863098227"],
+boss_numbers: ["+261347445083"],
 
 "⚝─⭒ 𝚊𝚍𝚖𝚒𝚗 𝚞𝚒𝚍 ⭒─⚝": "",
 admin_uids: ["15518304043117"],
 
 "⚝─⭒ 𝚊𝚍𝚖𝚒𝚗 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-admin_numbers: ["8801863098227"],
+admin_numbers: ["+261347445083"],
 
 "⚝─⭒ 𝚍𝚎𝚟𝚎𝚕𝚘𝚙𝚎𝚛 𝚞𝚒𝚍 ⭒─⚝": "",
 developer_uids: ["demo-uid"],
 
 "⚝─⭒ 𝚍𝚎𝚟𝚎𝚕𝚘𝚙𝚎𝚛 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-developer_numbers: ["8801863098227"],
+developer_numbers: ["+261347445083"],
 
 "⚝─⭒ 𝚖𝚘𝚍 𝚞𝚒𝚍 ⭒─⚝": "",
 mod_uids: ["demo-uid"],
 
 "⚝─⭒ 𝚖𝚘𝚍 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-mod_numbers: ["8801863098227"],
+mod_numbers: ["+261347445083"],
 
 "⚝─⭒ 𝚐𝚛𝚘𝚞𝚙 𝚊𝚍𝚖𝚒𝚗 𝚞𝚒𝚍 ⭒─⚝": "",
-group_admin_uids: ["15518304043117"],
+group_admin_uids: ["+261347445083"],
 
 "⚝─⭒ 𝚐𝚛𝚘𝚞𝚙 𝚊𝚍𝚖𝚒𝚗 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-group_admin_numbers: ["8801863098227"],
+group_admin_numbers: ["+261347445083"],
 
 "⚝─⭒ 𝚠𝚑𝚒𝚝𝚎𝚕𝚒𝚜𝚝 𝚞𝚒𝚍 ⭒─⚝": "",
 whitelist_uids: ["15518304043117"],
 
 "⚝─⭒ 𝚠𝚑𝚒𝚝𝚎𝚕𝚒𝚜𝚝 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-whitelist_numbers: ["8801863098227"],
+whitelist_numbers: ["+261347445083"],
 
 
 // ⚝─⭒ 𝚘𝚝𝚑𝚎𝚛 𝚋𝚘𝚝 𝚘𝚙𝚝𝚒𝚘𝚗𝚜 ⭒─⚝
