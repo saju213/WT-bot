@@ -1,4 +1,7 @@
-// AUTHOR: 𝐒𝐀𝐉𝐔 𝐈𝐒𝐋𝐀𝐌
+// AUTHOR: 𝐒𝐈𝐘𝐀𝐌-𝐇𝐀𝐒𝐀𝐍
+
+import { AUTHOR } from "../../config.js";
+
 // WhatsApp Baileys adaptation of the original Messenger voice command.
 
 const videoData = [
@@ -69,7 +72,7 @@ export default {
     name: "voice",
     aliases: ["fk"],
     version: "2.0.0",
-    author: "𝐒𝐀𝐉𝐔 𝐈𝐒𝐋𝐀𝐌",
+    author: AUTHOR,
     role: "USER",
     shortDescription: "Random Bangla caption video",
     longDescription: "Sends a random video with a Bangla motivational caption.",
@@ -79,12 +82,15 @@ export default {
 
   onStart: async ({ sock, jid, message, reply }) => {
     let index = Math.floor(Math.random() * videoData.length);
+
     if (videoData.length > 1 && index === lastIndex) {
       index = (index + 1) % videoData.length;
     }
+
     lastIndex = index;
 
     const item = videoData[index];
+
     const footer = `
 ✢━━━━━━━━━━━━━━━✢
 --❖(✷‿𝐒𝐀𝐉𝐔-𝐁𝐎𝐓‿✷)❖--
@@ -94,26 +100,47 @@ export default {
 (✷‿𝐎𝐖𝐍𝐄𝐑:-𝐒𝐀𝐉𝐔‿✷)`;
 
     try {
-      await reply("⚡ 𝗩𝗜𝗗𝗘𝗢 𝗟𝗢𝗔𝗗𝗜𝗡𝗚... একটু অপেক্ষা করো।");
+      await reply(
+        "⚡ 𝗩𝗜𝗗𝗘𝗢 𝗟𝗢𝗔𝗗𝗜𝗡𝗚... একটু অপেক্ষা করো।"
+      );
 
       const response = await fetch(item.url, {
         signal: AbortSignal.timeout(30000),
-        headers: { "user-agent": "Mozilla/5.0" }
+        headers: {
+          "user-agent": "Mozilla/5.0"
+        }
       });
 
       if (!response.ok) {
-        throw new Error(`ভিডিও সার্ভার HTTP ${response.status} দিয়েছে`);
+        throw new Error(
+          `ভিডিও সার্ভার HTTP ${response.status} দিয়েছে`
+        );
       }
 
-      const contentType = response.headers.get("content-type") || "";
-      if (contentType && !contentType.includes("video") &&
-          !contentType.includes("octet-stream")) {
-        throw new Error("লিংক থেকে ভিডিও ফাইল পাওয়া যায়নি");
+      const contentType =
+        response.headers.get("content-type") || "";
+
+      if (
+        contentType &&
+        !contentType.includes("video") &&
+        !contentType.includes("octet-stream")
+      ) {
+        throw new Error(
+          "লিংক থেকে ভিডিও ফাইল পাওয়া যায়নি"
+        );
       }
 
-      const buffer = Buffer.from(await response.arrayBuffer());
-      if (!buffer.length || buffer.length > 64 * 1024 * 1024) {
-        throw new Error("ভিডিও ফাইল খালি অথবা 64MB-এর বেশি");
+      const buffer = Buffer.from(
+        await response.arrayBuffer()
+      );
+
+      if (
+        !buffer.length ||
+        buffer.length > 64 * 1024 * 1024
+      ) {
+        throw new Error(
+          "ভিডিও ফাইল খালি অথবা 64MB-এর বেশি"
+        );
       }
 
       await sock.sendMessage(
@@ -127,7 +154,10 @@ export default {
       );
     } catch (error) {
       console.error("[VOICE COMMAND]", error);
-      await reply("❌ ভিডিও লোড বা পাঠানো যায়নি। কিছুক্ষণ পর আবার চেষ্টা করো।");
+
+      await reply(
+        "❌ ভিডিও লোড বা পাঠানো যায়নি। কিছুক্ষণ পর আবার চেষ্টা করো।"
+      );
     }
   }
 };
