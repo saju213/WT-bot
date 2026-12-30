@@ -13,7 +13,7 @@ export const MAIN_SETTINGS = Object.freeze({
 bot_name: "SIZUMI_HIYA",
 
 "⚝─⭒ 𝚋𝚘𝚝 𝚗𝚞𝚖𝚋𝚎𝚛 ⭒─⚝": "",
-bot_number: process.env.BOT_PHONE_NUMBER || "01857148644",
+bot_number: process.env.BOT_PHONE_NUMBER || "8801857148644",
 
 "⚝─⭒ 𝚙𝚛𝚎𝚏𝚒𝚡 ⭒─⚝": "",
 prefix: ".",
