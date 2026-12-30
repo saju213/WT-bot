@@ -7,6 +7,7 @@ import * as baileys from "@whiskeysockets/baileys";
 
 import { CONFIG } from "../config.js";
 import { requestPairing } from "./pairing.js";
+import { importSessionId } from "./sessionId.js";
 import { getPairingWait, clearPairingGuard } from "./pairingGuard.js";
 import { createLogger } from "../system/logger.js";
 import {
@@ -33,6 +34,8 @@ if (typeof makeWASocket !== "function") {
 
 export async function connectToWhatsApp() {
   await fs.ensureDir(CONFIG.SESSION_DIR);
+
+  await importSessionId();
 
   const { state, saveCreds } =
     await useMultiFileAuthState(CONFIG.SESSION_DIR);
