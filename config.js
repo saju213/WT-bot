@@ -11,7 +11,7 @@ const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const MAIN_SETTINGS = Object.freeze({
 
 "⚝─⭒ 𝚋𝚘𝚝 𝚗𝚊𝚖𝚎 ⭒─⚝": "",
-bot_name: "SIZUMI_HIYA",
+bot_name: "🎀_SIZUMI_HIYA_🎀",
 
 "⚝─⭒ 𝚋𝚘𝚝 𝚗𝚞𝚖𝚋𝚎𝚛 ⭒─⚝": "",
 bot_number: process.env.BOT_PHONE_NUMBER || "8801863098227",
