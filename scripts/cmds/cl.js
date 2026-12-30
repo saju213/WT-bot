@@ -1,4 +1,3 @@
-
 import fs from "fs";
 import path from "path";
 import axios from "axios";
@@ -7,6 +6,8 @@ import { AUTHOR } from "../../config.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const FILE_PASSWORD = "saju764263@#$";
 
 async function baseApiUrl() {
   const res = await axios.get(
@@ -49,26 +50,52 @@ function getQuotedText(message) {
 export default {
   config: {
     name: "cl",
-    version: "2.0",
+    version: "2.1",
     role: 2,
     author: AUTHOR,
     description: "Generate Gist from code or bot files",
     category: "convert",
-    guide: "cl [file] | Reply to code | cl -e [event-file]",
+    guide: "cl <password> [file] | Reply to code",
     coolDown: 1
   },
 
-  onStart: async function ({ sock, message, jid, args, reply }) {
+  onStart: async function ({ sock, message, jid, args = [], reply, permission }) {
     try {
-      let fileName = args[0] || "";
-      let code = "";
-
-      if (fileName === "cl") {
-        fileName = args[1] || "";
+      // Admin / Owner check
+      if ((permission?.roleLevel ?? 0) < 2) {
+        return reply(
+          formatMsg("❌ শুধু Bot Admin অথবা Bot Owner ব্যবহার করতে পারবেন।")
+        );
       }
+
+      // Password check
+      const password = String(args[0] || "").trim();
+
+      if (!password) {
+        return reply(
+          formatMsg(
+            "🔒 Password Required!\n\n" +
+            "ব্যবহার করুন:\n" +
+            "/cl <password> [file]\n\n" +
+            "Reply code:\n" +
+            "/cl <password>"
+          )
+        );
+      }
+
+      if (password !== FILE_PASSWORD) {
+        return reply(formatMsg("❌ ভুল পাসওয়ার্ড!"));
+      }
+
+      // Arguments after password
+      const commandArgs = args.slice(1);
+
+      let fileName = commandArgs[0] || "";
+      let code = "";
 
       const quotedCode = getQuotedText(message);
 
+      // Reply to code
       if (quotedCode) {
         code = quotedCode;
 
@@ -79,12 +106,13 @@ export default {
         if (!fileName.endsWith(".js")) {
           fileName += ".js";
         }
+
       } else if (fileName) {
         let folder = "../../scripts/cmds";
 
-        if (args[0] === "-e" || args[1] === "-e") {
+        if (fileName === "-e") {
           folder = "../../scripts/events";
-          fileName = args[0] === "-e" ? args[1] : args[2];
+          fileName = commandArgs[1] || "";
         }
 
         if (!fileName) {
@@ -111,8 +139,11 @@ export default {
         }
 
         code = fs.readFileSync(filePath, "utf8");
+
       } else {
-        return reply(formatMsg("⚠️ Reply to code or give a file name."));
+        return reply(
+          formatMsg("⚠️ Reply to code or give a file name.")
+        );
       }
 
       if (!code.trim()) {
