@@ -1,4 +1,4 @@
-// AUTHOR: SAJU ISLAM 
+// AUTHOR: 𝐑𝐉 𝐬𝐢𝐲𝐚𝐦
 // WARNING: AUTHOR পরিবর্তন করলে এই ফাইল Disable হবে।
 
 import { CONFIG } from "../config.js";
