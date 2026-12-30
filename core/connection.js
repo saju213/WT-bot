@@ -7,8 +7,6 @@ import * as baileys from "@whiskeysockets/baileys";
 
 import { CONFIG } from "../config.js";
 import { requestPairing } from "./pairing.js";
-import { importSessionId } from "./sessionId.js";
-import { getPairingWait, clearPairingGuard } from "./pairingGuard.js";
 import { createLogger } from "../system/logger.js";
 import {
   getCachedGroupMetadata,
@@ -35,33 +33,8 @@ if (typeof makeWASocket !== "function") {
 export async function connectToWhatsApp() {
   await fs.ensureDir(CONFIG.SESSION_DIR);
 
-  await importSessionId();
-
   const { state, saveCreds } =
     await useMultiFileAuthState(CONFIG.SESSION_DIR);
-
-  // Code entered = account saved. Do not treat that session as unpaired.
-  const isPaired = () =>
-    Boolean(state.creds.registered || state.creds.account);
-
-  if (!isPaired()) {
-    // An unfinished pairing leaves "me" behind, which causes a 401 next time.
-    if (state.creds.me) {
-      delete state.creds.me;
-      delete state.creds.pairingCode;
-      await saveCreds();
-    }
-
-    // Wait BEFORE opening a socket, so there is no reconnect loop meanwhile.
-    const wait = await getPairingWait();
-
-    if (wait > 0) {
-      logger.warn(
-        `Next pairing code in ${Math.ceil(wait / 60000)} minutes. Waiting...`
-      );
-      await new Promise(resolve => setTimeout(resolve, wait));
-    }
-  }
 
   let version;
 
@@ -133,7 +106,8 @@ export async function connectToWhatsApp() {
     keepAliveIntervalMs: 25000,
 
     // Reuse group metadata for permission checks and outgoing group messages.
-    cachedGroupMetadata: async jid => getCachedGroupMetadata(jid)
+    cachedGroupMetadata: async jid =>
+      getCachedGroupMetadata(jid)
   };
 
   if (version) {
@@ -161,7 +135,7 @@ export async function connectToWhatsApp() {
   });
 
   // Existing registered session: do not request another pairing code.
-  if (isPaired()) {
+  if (state.creds.registered) {
     logger.warn(
       "Existing registered session found. Checking WhatsApp authentication."
     );
@@ -175,7 +149,6 @@ export async function connectToWhatsApp() {
 
     if (connection === "open") {
       logger.success("WhatsApp connected successfully.");
-      clearPairingGuard().catch(() => {});
     }
 
     if (connection === "close") {
@@ -205,9 +178,7 @@ export async function connectToWhatsApp() {
   });
 
   // Pairing-code requests are scheduled after socket initialization.
-  // Do not depend on the QR event: it can be delayed or absent on some
-  // WhatsApp Web/Baileys handshakes.
-  if (!isPaired()) {
+  if (!state.creds.registered) {
     logger.info(
       `Waiting briefly before requesting a pairing code for ${CONFIG.BOT_PHONE_NUMBER}...`
     );
@@ -216,7 +187,7 @@ export async function connectToWhatsApp() {
       if (
         connectionClosed ||
         pairingStarted ||
-        isPaired()
+        state.creds.registered
       ) {
         return;
       }
@@ -226,9 +197,10 @@ export async function connectToWhatsApp() {
       try {
         const code = await requestPairing(sock);
 
-        // A code returned after the socket has closed is already unusable.
         if (connectionClosed) {
-          logger.warn("Pairing request completed after disconnect; discarding that code.");
+          logger.warn(
+            "Pairing request completed after disconnect; discarding that code."
+          );
           return;
         }
 
@@ -241,6 +213,7 @@ export async function connectToWhatsApp() {
 
         logger.success("PAIRING CODE GENERATED");
         logger.info(`CODE: ${code}`);
+
         logger.warn(
           "Enter this current code promptly in WhatsApp > Linked devices > Link a device > Link with phone number instead, on the exact phone number configured above."
         );
