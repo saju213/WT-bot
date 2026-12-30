@@ -1,8 +1,9 @@
-// AUTHOR: 𝐑𝐉 𝐬𝐢𝐲𝐚𝐦
+// AUTHOR: SAJU ISLAM 
 // WARNING: AUTHOR পরিবর্তন করলে এই ফাইল Disable হবে।
 
 import { CONFIG } from "../config.js";
 import { createLogger } from "../system/logger.js";
+import { markPairingRequest, markRateLimited } from "./pairingGuard.js";
 
 const logger = createLogger();
 
@@ -31,6 +32,8 @@ export async function requestPairing(sock) {
 
     logger.info(`Generating pairing code for ${phoneNumber}`);
 
+    await markPairingRequest();
+
     const code = await sock.requestPairingCode(phoneNumber);
 
     if (!code) {
@@ -47,6 +50,14 @@ export async function requestPairing(sock) {
   } catch (error) {
     pairingRequested.delete(sock);
     logger.error("Pairing code request failed", error);
+
+    if (/rate-overlimit/i.test(error?.message || "")) {
+      const wait = await markRateLimited();
+      logger.warn(
+        `WhatsApp rate limit. No new code for ${Math.round(wait / 60000)} minutes. Leave the bot running; do not redeploy.`
+      );
+    }
+
     return null;
   }
 }
