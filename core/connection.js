@@ -8,6 +8,7 @@ import * as baileys from "@whiskeysockets/baileys";
 import { CONFIG } from "../config.js";
 import { requestPairing } from "./pairing.js";
 import { createLogger } from "../system/logger.js";
+
 import {
   getCachedGroupMetadata,
   setCachedGroupMetadata,
@@ -36,9 +37,9 @@ export async function connectToWhatsApp() {
   const { state, saveCreds } =
     await useMultiFileAuthState(CONFIG.SESSION_DIR);
 
-  let version;
+  let version = null;
 
-  // Prefer the latest WhatsApp Web version.
+  // Get latest WhatsApp Web version
   try {
     const result = await fetchLatestWaWebVersion();
 
@@ -50,20 +51,20 @@ export async function connectToWhatsApp() {
       version = result.version;
 
       logger.success(
-        `Using latest WhatsApp Web version: ${version.join(".")}`
+        `Latest WhatsApp Web version: ${version.join(".")}`
       );
     } else {
       logger.warn(
-        "Latest WhatsApp Web version unavailable. Trying Baileys fallback version."
+        "Latest WhatsApp Web version unavailable."
       );
     }
   } catch (error) {
     logger.warn(
-      `WhatsApp Web version check failed: ${error.message}`
+      `WhatsApp Web version error: ${error.message}`
     );
   }
 
-  // Fallback if the WhatsApp Web version could not be fetched.
+  // Baileys fallback version
   if (!version) {
     try {
       const result = await fetchLatestBaileysVersion();
@@ -75,12 +76,12 @@ export async function connectToWhatsApp() {
         version = result.version;
 
         logger.warn(
-          `Using Baileys fallback version: ${version.join(".")}`
+          `Using fallback version: ${version.join(".")}`
         );
       }
     } catch (error) {
       logger.warn(
-        `Baileys fallback version check failed: ${error.message}`
+        `Fallback version error: ${error.message}`
       );
     }
   }
@@ -105,9 +106,9 @@ export async function connectToWhatsApp() {
     defaultQueryTimeoutMs: 60000,
     keepAliveIntervalMs: 25000,
 
-    // Reuse group metadata for permission checks and outgoing group messages.
-    cachedGroupMetadata: async jid =>
-      getCachedGroupMetadata(jid)
+    cachedGroupMetadata: async jid => {
+      return getCachedGroupMetadata(jid);
+    }
   };
 
   if (version) {
@@ -116,71 +117,133 @@ export async function connectToWhatsApp() {
 
   const sock = makeWASocket(socketOptions);
 
-  // Save authentication updates.
-  sock.ev.on("creds.update", saveCreds);
+  // Save WhatsApp credentials
+  sock.ev.on("creds.update", async () => {
+    try {
+      await saveCreds();
 
-  // Keep Baileys group metadata fresh without repeatedly querying WhatsApp.
+      logger.info(
+        "WhatsApp credentials saved successfully."
+      );
+    } catch (error) {
+      logger.error(
+        `Credential save failed: ${error.message}`
+      );
+    }
+  });
+
+  // Group metadata cache
   sock.ev.on("groups.upsert", groups => {
     for (const metadata of groups || []) {
-      if (metadata?.id && Array.isArray(metadata.participants)) {
-        setCachedGroupMetadata(metadata.id, metadata);
+      if (
+        metadata?.id &&
+        Array.isArray(metadata.participants)
+      ) {
+        setCachedGroupMetadata(
+          metadata.id,
+          metadata
+        );
       }
     }
   });
 
   sock.ev.on("groups.update", updates => {
     for (const update of updates || []) {
-      if (update?.id) invalidateGroupMetadata(update.id);
+      if (update?.id) {
+        invalidateGroupMetadata(update.id);
+      }
     }
   });
-
-  // Existing registered session: do not request another pairing code.
-  if (state.creds.registered) {
-    logger.warn(
-      "Existing registered session found. Checking WhatsApp authentication."
-    );
-  }
 
   let connectionClosed = false;
   let pairingStarted = false;
 
+  // WhatsApp connection events
   sock.ev.on("connection.update", update => {
-    const { connection, lastDisconnect } = update;
+    const {
+      connection,
+      lastDisconnect
+    } = update;
+
+    if (connection === "connecting") {
+      logger.info(
+        "Connecting to WhatsApp..."
+      );
+    }
 
     if (connection === "open") {
-      logger.success("WhatsApp connected successfully.");
+      connectionClosed = false;
+
+      logger.success(
+        "WhatsApp connected successfully!"
+      );
+
+      logger.success(
+        "Session is now active."
+      );
     }
 
     if (connection === "close") {
       connectionClosed = true;
 
       const statusCode =
-        lastDisconnect?.error?.output?.statusCode;
+        lastDisconnect?.error?.output?.statusCode ??
+        lastDisconnect?.error?.statusCode ??
+        null;
+
+      const errorMessage =
+        lastDisconnect?.error?.message ??
+        "Unknown connection error";
 
       logger.warn(
-        `WhatsApp connection closed. Status: ${
-          statusCode ?? "unknown"
-        }`
+        `WhatsApp connection closed. Status: ${statusCode}`
       );
 
-      if (statusCode === 401) {
-        logger.error(
-          "WhatsApp rejected the saved session. A fresh login is required."
+      logger.warn(
+        `Connection error: ${errorMessage}`
+      );
+
+      // 515 = Restart Required
+      if (statusCode === 515) {
+        logger.warn(
+          "WhatsApp requested a socket restart (515)."
+        );
+
+        logger.warn(
+          "The main reconnect handler should reconnect using the saved session."
         );
       }
 
-      if (statusCode === 408) {
-        logger.warn(
-          "WhatsApp connection timed out. Check outbound network stability and retry with a fresh pairing code."
+      // 401 = Logged out
+      if (statusCode === 401) {
+        logger.error(
+          "WhatsApp session logged out. Fresh authentication is required."
         );
       }
+
+      // 408 = Timeout
+      if (statusCode === 408) {
+        logger.warn(
+          "WhatsApp connection timeout. Retrying through the reconnect handler."
+        );
+      }
+
+      // 440 = Connection replaced
+      if (statusCode === 440) {
+        logger.warn(
+          "WhatsApp connection was replaced by another session."
+        );
+      }
+
+      // Do not request a new pairing code here.
+      // The reconnect handler in index.js is responsible for reconnecting.
     }
   });
 
-  // Pairing-code requests are scheduled after socket initialization.
+  // Pairing code
   if (!state.creds.registered) {
     logger.info(
-      `Waiting briefly before requesting a pairing code for ${CONFIG.BOT_PHONE_NUMBER}...`
+      `Waiting to request pairing code for ${CONFIG.BOT_PHONE_NUMBER}...`
     );
 
     setTimeout(async () => {
@@ -189,6 +252,10 @@ export async function connectToWhatsApp() {
         pairingStarted ||
         state.creds.registered
       ) {
+        logger.warn(
+          "Pairing request skipped. Connection closed or session registered."
+        );
+
         return;
       }
 
@@ -199,29 +266,49 @@ export async function connectToWhatsApp() {
 
         if (connectionClosed) {
           logger.warn(
-            "Pairing request completed after disconnect; discarding that code."
+            "Connection closed during pairing request."
           );
+
           return;
         }
 
         if (!code) {
           logger.error(
-            "Pairing code was not returned. Check the configured phone number and WhatsApp connection, then restart to request a new code."
+            "Pairing code generation failed."
           );
+
+          pairingStarted = false;
+
           return;
         }
 
-        logger.success("PAIRING CODE GENERATED");
-        logger.info(`CODE: ${code}`);
+        logger.success(
+          "PAIRING CODE GENERATED"
+        );
+
+        logger.info(
+          `PAIRING CODE: ${code}`
+        );
 
         logger.warn(
-          "Enter this current code promptly in WhatsApp > Linked devices > Link a device > Link with phone number instead, on the exact phone number configured above."
+          "Enter the code in WhatsApp > Linked devices > Link a device > Link with phone number."
         );
       } catch (error) {
         pairingStarted = false;
-        logger.error("Pairing code request failed:", error);
+
+        logger.error(
+          `Pairing error: ${error.message}`
+        );
       }
     }, 5000);
+  } else {
+    logger.success(
+      "Existing WhatsApp session detected."
+    );
+
+    logger.info(
+      "Using saved authentication credentials."
+    );
   }
 
   return sock;
