@@ -9,6 +9,8 @@ import { validateAuthor } from "./scripts/authorGuard.js";
 import { printWatchdog } from "./system/watchdog.js";
 
 import { connectToWhatsApp } from "./core/connection.js";
+import { importSessionId } from "./core/sessionId.js";
+
 import { loadCommands } from "./core/commandHandler.js";
 import { handleMessages } from "./core/messageHandler.js";
 import { loadEvents, attachEvents } from "./core/eventHandler.js";
@@ -45,6 +47,9 @@ async function startBot() {
     await prepareDirectories();
 
     logger.info("Starting " + CONFIG.BOT_NAME);
+
+    // Import saved WhatsApp session before connecting.
+    await importSessionId();
 
     if (CONFIG.AUTHOR_CHECK) {
       await validateAuthor();
@@ -95,26 +100,34 @@ async function startBot() {
           authResetCount++;
 
           try {
-            // Keep rejected auth files inside the mounted session volume.
-            // WhatsApp may revoke a session, but the bot must never erase its
-            // only local copy or place the backup on ephemeral container storage.
-            const backupDir = `${CONFIG.SESSION_DIR}/.rejected-${Date.now()}`;
+            const backupDir =
+              `${CONFIG.SESSION_DIR}/.rejected-${Date.now()}`;
 
             if (await fs.pathExists(CONFIG.SESSION_DIR)) {
               await fs.ensureDir(backupDir);
 
-              const entries = await fs.readdir(CONFIG.SESSION_DIR);
+              const entries =
+                await fs.readdir(CONFIG.SESSION_DIR);
 
               for (const entry of entries) {
-                if (entry.startsWith(".rejected-") || entry === ".pairing-state.json") continue;
+                if (
+                  entry.startsWith(".rejected-") ||
+                  entry === ".pairing-state.json"
+                ) {
+                  continue;
+                }
 
-                const source = `${CONFIG.SESSION_DIR}/${entry}`;
-                const destination = `${backupDir}/${entry}`;
+                const source =
+                  `${CONFIG.SESSION_DIR}/${entry}`;
+
+                const destination =
+                  `${backupDir}/${entry}`;
 
                 await fs.copy(source, destination, {
                   overwrite: true,
                   errorOnExist: false
                 });
+
                 await fs.remove(source);
               }
 
@@ -128,12 +141,15 @@ async function startBot() {
             logger.warn(
               `Rejected WhatsApp session reset (consecutive authentication failures: ${authResetCount}). A new pairing attempt will be made after reconnect.`
             );
+
             scheduleReconnect();
+
           } catch (error) {
             logger.error(
               "Could not safely reset the rejected WhatsApp session.",
               error
             );
+
             scheduleReconnect();
           }
 
@@ -147,6 +163,7 @@ async function startBot() {
   } catch (error) {
     logger.error("Bot startup failed", error);
     scheduleReconnect();
+
   } finally {
     isStarting = false;
   }
@@ -162,7 +179,9 @@ function scheduleReconnect() {
     CONFIG.MAX_RECONNECT_DELAY
   );
 
-  logger.warn(`Reconnecting in ${Math.round(delay / 1000)} seconds`);
+  logger.warn(
+    `Reconnecting in ${Math.round(delay / 1000)} seconds`
+  );
 
   reconnectTimer = setTimeout(async () => {
     reconnectTimer = null;
@@ -188,12 +207,15 @@ async function shutdown() {
   }
 
   try {
-    currentSocket?.end?.(new Error("Bot shutdown"));
+    currentSocket?.end?.(
+      new Error("Bot shutdown")
+    );
   } catch (error) {
     logger.error("Shutdown error", error);
   }
 
   logger.success("Bot stopped");
+
   process.exit(0);
 }
 
