@@ -12,7 +12,9 @@ const logger = createLogger();
 
 export async function importSessionId() {
   const raw = (process.env.SESSION_ID || "").trim();
-  if (!raw) return;
+  if (!raw) {
+    throw new Error("SESSION_ID is missing. Session-ID-only mode does not allow pairing login.");
+  }
 
   // Folder, so the 401 reset in index.js leaves it alone.
   const stateDir = path.join(CONFIG.SESSION_DIR, "import-state");
@@ -20,7 +22,13 @@ export async function importSessionId() {
   const marker = path.join(stateDir, hash);
 
   // The same ID is used once only; a rejected ID must not loop.
-  if (await fs.pathExists(marker)) return;
+  if (await fs.pathExists(marker) && await fs.pathExists(path.join(CONFIG.SESSION_DIR, "creds.json"))) {
+    const existing = await fs.readJson(path.join(CONFIG.SESSION_DIR, "creds.json")).catch(() => null);
+    if (existing?.registered === true) {
+      logger.info("Registered Session ID credentials already imported.");
+      return true;
+    }
+  }
 
   let creds;
 
@@ -32,14 +40,14 @@ export async function importSessionId() {
     creds = null;
   }
 
-  if (!creds?.noiseKey || !creds?.signedIdentityKey || !creds?.me) {
-    logger.error("SESSION_ID is not valid creds.json base64. Ignoring it.");
-    return;
+  if (!creds?.noiseKey || !creds?.signedIdentityKey || !creds?.me || creds.registered !== true) {
+    throw new Error("SESSION_ID is not a valid registered creds.json Base64 value. Pairing is disabled.");
   }
 
   await fs.ensureDir(stateDir);
   await fs.writeJson(path.join(CONFIG.SESSION_DIR, "creds.json"), creds);
   await fs.writeJson(marker, {});
 
-  logger.success("Login loaded from SESSION_ID.");
+  logger.success("Registered login loaded from SESSION_ID.");
+  return true;
 }

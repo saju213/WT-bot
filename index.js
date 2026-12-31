@@ -10,7 +10,6 @@ import { printWatchdog } from "./system/watchdog.js";
 
 import { connectToWhatsApp } from "./core/connection.js";
 import { importSessionId } from "./core/sessionId.js";
-
 import { loadCommands } from "./core/commandHandler.js";
 import { handleMessages } from "./core/messageHandler.js";
 import { loadEvents, attachEvents } from "./core/eventHandler.js";
@@ -48,7 +47,7 @@ async function startBot() {
 
     logger.info("Starting " + CONFIG.BOT_NAME);
 
-    // Import saved WhatsApp session before connecting.
+    // Session-ID-only authentication. No QR or phone pairing fallback.
     await importSessionId();
 
     if (CONFIG.AUTHOR_CHECK) {
@@ -92,67 +91,17 @@ async function startBot() {
           `Connection closed. Status: ${statusCode ?? "unknown"}`
         );
 
+        // A 440 means another WhatsApp Web connection replaced this one.
+        // Do not reconnect in a loop; that can cause repeated replacements.
+        if (statusCode === 440 || statusCode === DisconnectReason.connectionReplaced) {
+          logger.error("Connection replaced (440). Another server/process is using this WhatsApp session. Automatic reconnect is disabled to prevent a loop.");
+          isStopping = true;
+          return;
+        }
+
         if (statusCode === DisconnectReason.loggedOut) {
-          logger.error(
-            "WhatsApp rejected the saved session. Preparing a clean relink."
-          );
-
-          authResetCount++;
-
-          try {
-            const backupDir =
-              `${CONFIG.SESSION_DIR}/.rejected-${Date.now()}`;
-
-            if (await fs.pathExists(CONFIG.SESSION_DIR)) {
-              await fs.ensureDir(backupDir);
-
-              const entries =
-                await fs.readdir(CONFIG.SESSION_DIR);
-
-              for (const entry of entries) {
-                if (
-                  entry.startsWith(".rejected-") ||
-                  entry === ".pairing-state.json"
-                ) {
-                  continue;
-                }
-
-                const source =
-                  `${CONFIG.SESSION_DIR}/${entry}`;
-
-                const destination =
-                  `${backupDir}/${entry}`;
-
-                await fs.copy(source, destination, {
-                  overwrite: true,
-                  errorOnExist: false
-                });
-
-                await fs.remove(source);
-              }
-
-              logger.warn(
-                `Rejected session safely preserved inside persistent volume: ${backupDir}`
-              );
-            } else {
-              await fs.ensureDir(CONFIG.SESSION_DIR);
-            }
-
-            logger.warn(
-              `Rejected WhatsApp session reset (consecutive authentication failures: ${authResetCount}). A new pairing attempt will be made after reconnect.`
-            );
-
-            scheduleReconnect();
-
-          } catch (error) {
-            logger.error(
-              "Could not safely reset the rejected WhatsApp session.",
-              error
-            );
-
-            scheduleReconnect();
-          }
-
+          logger.error("WhatsApp logged out/rejected the saved Session ID. Pairing is disabled; provide a valid registered SESSION_ID.");
+          isStopping = true;
           return;
         }
 
@@ -163,7 +112,6 @@ async function startBot() {
   } catch (error) {
     logger.error("Bot startup failed", error);
     scheduleReconnect();
-
   } finally {
     isStarting = false;
   }
@@ -179,9 +127,7 @@ function scheduleReconnect() {
     CONFIG.MAX_RECONNECT_DELAY
   );
 
-  logger.warn(
-    `Reconnecting in ${Math.round(delay / 1000)} seconds`
-  );
+  logger.warn(`Reconnecting in ${Math.round(delay / 1000)} seconds`);
 
   reconnectTimer = setTimeout(async () => {
     reconnectTimer = null;
@@ -207,15 +153,12 @@ async function shutdown() {
   }
 
   try {
-    currentSocket?.end?.(
-      new Error("Bot shutdown")
-    );
+    currentSocket?.end?.(new Error("Bot shutdown"));
   } catch (error) {
     logger.error("Shutdown error", error);
   }
 
   logger.success("Bot stopped");
-
   process.exit(0);
 }
 

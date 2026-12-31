@@ -6,7 +6,6 @@ import pino from "pino";
 import * as baileys from "@whiskeysockets/baileys";
 
 import { CONFIG } from "../config.js";
-import { requestPairing } from "./pairing.js";
 import { createLogger } from "../system/logger.js";
 import {
   getCachedGroupMetadata,
@@ -183,51 +182,10 @@ export async function connectToWhatsApp() {
     }
   });
 
-  // Pairing-code requests are scheduled after socket initialization.
-  // Do not depend on the QR event: it can be delayed or absent on some
-  // WhatsApp Web/Baileys handshakes.
-  if (!state.creds.registered && !state.creds.account) {
-    logger.info(
-      `Waiting briefly before requesting a pairing code for ${CONFIG.BOT_PHONE_NUMBER}...`
-    );
-
-    setTimeout(async () => {
-      if (
-        connectionClosed ||
-        pairingStarted ||
-        state.creds.registered
-      ) {
-        return;
-      }
-
-      pairingStarted = true;
-
-      try {
-        const code = await requestPairing(sock);
-
-        // A code returned after the socket has closed is already unusable.
-        if (connectionClosed) {
-          logger.warn("Pairing request completed after disconnect; discarding that code.");
-          return;
-        }
-
-        if (!code) {
-          logger.warn(
-            "Ekhon kono pairing code nai. Bot chalu rakhun, somoy hole nije chesta korbe."
-          );
-          return;
-        }
-
-        logger.success("PAIRING CODE GENERATED");
-        logger.info(`CODE: ${code}`);
-        logger.warn(
-          "Enter this current code promptly in WhatsApp > Linked devices > Link a device > Link with phone number instead, on the exact phone number configured above."
-        );
-      } catch (error) {
-        pairingStarted = false;
-        logger.error("Pairing code request failed:", error);
-      }
-    }, 5000);
+  // Session-ID-only mode: never request a QR or pairing code.
+  if (!state.creds.registered) {
+    sock.end(new Error("No registered WhatsApp session found. A valid SESSION_ID is required; pairing is disabled."));
+    throw new Error("SESSION_ID did not provide a registered WhatsApp session. Pairing is disabled.");
   }
 
   return sock;
