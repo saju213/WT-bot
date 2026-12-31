@@ -1,6 +1,6 @@
 
 import axios from "axios";
-import { AUTHOR } from "../../config.js";
+import { AUTHOR } from "../config.js";
 
 // AUTHOR: 𝐑𝐉 𝐬𝐢𝐲𝐚𝐦
 

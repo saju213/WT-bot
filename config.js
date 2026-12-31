@@ -1,3 +1,4 @@
+
 import "dotenv/config";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -10,10 +11,10 @@ const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const MAIN_SETTINGS = Object.freeze({
 
 "⚝─⭒ 𝚋𝚘𝚝 𝚗𝚊𝚖𝚎 ⭒─⚝": "",
-bot_name: "🎀_SIZUMI_HIYA_🎀",
+bot_name: "SAJU-HRRR-BOT",
 
 "⚝─⭒ 𝚋𝚘𝚝 𝚗𝚞𝚖𝚋𝚎𝚛 ⭒─⚝": "",
-bot_number: process.env.BOT_PHONE_NUMBER || "8801863098227",
+bot_number: process.env.BOT_PHONE_NUMBER || "8801857148644",
 
 "⚝─⭒ 𝚙𝚛𝚎𝚏𝚒𝚡 ⭒─⚝": "",
 prefix: ".",
@@ -25,43 +26,43 @@ owner_name: "SAJU_ISLAM",
 owner_uids: ["2646546435"],
 
 "⚝─⭒ 𝚘𝚠𝚗𝚎𝚛 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-owner_numbers: ["8801857148644"],
+owner_numbers: ["8801863098227"],
 
 "⚝─⭒ 𝚋𝚘𝚜𝚜 𝚞𝚒𝚍 ⭒─⚝": "",
 boss_uids: ["demo-uid"],
 
 "⚝─⭒ 𝚋𝚘𝚜𝚜 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-boss_numbers: ["8801857148644"],
+boss_numbers: ["8801863098227"],
 
 "⚝─⭒ 𝚊𝚍𝚖𝚒𝚗 𝚞𝚒𝚍 ⭒─⚝": "",
 admin_uids: ["15518304043117"],
 
 "⚝─⭒ 𝚊𝚍𝚖𝚒𝚗 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-admin_numbers: ["8801857148644"],
+admin_numbers: ["8801863098227"],
 
 "⚝─⭒ 𝚍𝚎𝚟𝚎𝚕𝚘𝚙𝚎𝚛 𝚞𝚒𝚍 ⭒─⚝": "",
 developer_uids: ["demo-uid"],
 
 "⚝─⭒ 𝚍𝚎𝚟𝚎𝚕𝚘𝚙𝚎𝚛 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-developer_numbers: ["8801857148644"],
+developer_numbers: ["8801863098227"],
 
 "⚝─⭒ 𝚖𝚘𝚍 𝚞𝚒𝚍 ⭒─⚝": "",
 mod_uids: ["demo-uid"],
 
 "⚝─⭒ 𝚖𝚘𝚍 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-mod_numbers: ["8801857148644"],
+mod_numbers: ["8801863098227"],
 
 "⚝─⭒ 𝚐𝚛𝚘𝚞𝚙 𝚊𝚍𝚖𝚒𝚗 𝚞𝚒𝚍 ⭒─⚝": "",
-group_admin_uids: ["8801857148644"],
+group_admin_uids: ["15518304043117"],
 
 "⚝─⭒ 𝚐𝚛𝚘𝚞𝚙 𝚊𝚍𝚖𝚒𝚗 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-group_admin_numbers: ["8801857148644"],
+group_admin_numbers: ["8801863098227"],
 
 "⚝─⭒ 𝚠𝚑𝚒𝚝𝚎𝚕𝚒𝚜𝚝 𝚞𝚒𝚍 ⭒─⚝": "",
 whitelist_uids: ["15518304043117"],
 
 "⚝─⭒ 𝚠𝚑𝚒𝚝𝚎𝚕𝚒𝚜𝚝 𝚗𝚞𝚖𝚋𝚎𝚛𝚜 ⭒─⚝": "",
-whitelist_numbers: ["8801857148644"],
+whitelist_numbers: ["8801863098227"],
 
 
 // ⚝─⭒ 𝚘𝚝𝚑𝚎𝚛 𝚋𝚘𝚝 𝚘𝚙𝚝𝚒𝚘𝚗𝚜 ⭒─⚝

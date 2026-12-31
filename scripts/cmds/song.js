@@ -269,7 +269,7 @@ function getThumb(song) {
 
 async function makeCollage(list) {
   try {
-    const { createCanvas, loadImage } = await import("canvas");
+    const { createCanvas, loadImage } = await import("@napi-rs/canvas");
 
     const cols = 2;
     const cw = 360;
